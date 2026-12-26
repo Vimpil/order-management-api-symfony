@@ -499,3 +499,7 @@ order-management-api-symfony/
 
 Submit issues or pull requests to the GitHub repository:  
 https://github.com/Vimpil/order-management-api-symfony/
+
+## License
+
+[MIT](LICENSE) for the code written for this repository. The database schema from the assignment is not covered: see [NOTICE.md](NOTICE.md).
