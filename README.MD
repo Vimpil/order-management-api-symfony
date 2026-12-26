@@ -2,7 +2,7 @@
 
 [![PHPUnit Tests](https://github.com/Vimpil/order-management-api-symfony/actions/workflows/tests.yml/badge.svg)](https://github.com/Vimpil/order-management-api-symfony/actions/workflows/tests.yml)
 
-A Symfony 7.2 backend for order processing, price retrieval and full-text search. It is a technical-assignment project (a tile-ordering domain), not a production system. It runs under Docker Compose with MySQL and Manticore Search, and has a PHPUnit suite.
+A Symfony 7.4 backend for order processing, price retrieval and full-text search. It is a technical-assignment project (a tile-ordering domain), not a production system. It runs under Docker Compose with MySQL and Manticore Search, and has a PHPUnit suite.
 
 It shows external-API integration with a controlled failure mode, XML request handling, paginated aggregate queries and mocked-service controller tests.
 

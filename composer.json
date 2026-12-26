@@ -15,20 +15,20 @@
         "laminas/laminas-soap": "^2.14",
         "manticoresoftware/manticoresearch-php": "^4.0.1",
         "phpunit/phpunit": "^12.1.5",
-        "symfony/console": "7.2.*",
-        "symfony/dom-crawler": "7.2.*",
-        "symfony/dotenv": "7.2.*",
+        "symfony/console": "7.4.*",
+        "symfony/dom-crawler": "7.4.*",
+        "symfony/dotenv": "7.4.*",
         "symfony/flex": "^2.5.1",
-        "symfony/framework-bundle": "7.2.*",
-        "symfony/runtime": "7.2.*",
-        "symfony/serializer": "7.2.*",
-        "symfony/validator": "7.2.*",
-        "symfony/yaml": "7.2.*"
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/runtime": "7.4.*",
+        "symfony/serializer": "7.4.*",
+        "symfony/validator": "7.4.*",
+        "symfony/yaml": "7.4.*"
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.1",
-        "symfony/browser-kit": "7.2.*",
-        "symfony/css-selector": "7.2.*",
+        "symfony/browser-kit": "7.4.*",
+        "symfony/css-selector": "7.4.*",
         "symfony/maker-bundle": "^1.63"
     },
     "autoload": {
@@ -69,7 +69,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "7.2.*"
+            "require": "7.4.*"
         }
     },
     "config": {
