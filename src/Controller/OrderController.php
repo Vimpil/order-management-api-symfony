@@ -2,6 +2,7 @@
 namespace App\Controller;
 
 use App\Entity\Orders;
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -11,6 +12,9 @@ use App\Service\SearchService;
 
 class OrderController extends AbstractController
 {
+    /** MySQL: out of range, truncated, not a date, not a value of this type, too long */
+    private const VALUE_DOES_NOT_FIT = [1264, 1265, 1292, 1366, 1406];
+
     private ManagerRegistry $doctrine;
 
     public function __construct(ManagerRegistry $doctrine)
@@ -87,9 +91,10 @@ class OrderController extends AbstractController
             return new Response('Missing required field: name', 400);
         }
 
-        // An unreadable date is a mistake of the sender, not of the server
+        // An unreadable or impossible date is a mistake of the sender, not of the server
         foreach ($data->children() as $field => $value) {
-            if (preg_match('/_time_.*(min|max)$/', $field) && (string) $value !== '' && strtotime((string) $value) === false) {
+            $text = trim((string) $value);
+            if (preg_match('/_time_.*(min|max)$/', $field) && $text !== '' && !$this->isStorableDate($text)) {
                 return new Response("Invalid date in field: $field", 400);
             }
         }
@@ -135,13 +140,32 @@ class OrderController extends AbstractController
         // Persist using Doctrine
         $em = $this->doctrine->getManager();
         $em->persist($order);
-        $em->flush();
+        try {
+            $em->flush();
+        } catch (DriverException $e) {
+            if (in_array($e->getCode(), self::VALUE_DOES_NOT_FIT, true)) {
+                return new Response('A value is too long or out of range.', 400);
+            }
+            throw $e;
+        }
 
         // Return created resource info without relying on AbstractController state
         return new JsonResponse([
             'message' => 'Order created',
             'id' => $order->getId(),
         ], 201);
+    }
+
+    /** PHP turns 31 February into 3 March and only gives a warning. MySQL stores the years 1000 to 9999. */
+    private function isStorableDate(string $text): bool
+    {
+        $found = date_parse($text);
+        if ($found['error_count'] > 0 || $found['warning_count'] > 0) {
+            return false;
+        }
+        $year = (int) (new \DateTime($text))->format('Y');
+
+        return $year >= 1000 && $year <= 9999;
     }
 
     public function searchOrders(Request $request, SearchService $searchService): JsonResponse

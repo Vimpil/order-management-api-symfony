@@ -8,8 +8,11 @@ use App\Entity\Orders;
 use App\Repository\OrdersRepository;
 use App\Service\SearchService;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Driver\AbstractException;
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -158,16 +161,64 @@ class OrderControllerTest extends TestCase
         $this->assertSame(123, $data['id']);
     }
 
-    public function testCreateOrderRejectsAnUnreadableDate(): void
+    #[TestWith(['not a date'])]
+    #[TestWith(['2026-02-31'])]
+    #[TestWith(['0000-00-00'])]
+    #[TestWith(['+9999 years'])]
+    public function testCreateOrderRejectsAnImpossibleDate(string $date): void
     {
         $registry = $this->createMock(ManagerRegistry::class);
         $registry->expects($this->never())->method('getManager');
 
-        $request = new Request([], [], [], [], [], ['CONTENT_TYPE' => 'application/xml'], '<order><name>Tiles</name><delivery_time_min>not a date</delivery_time_min></order>');
-        $response = (new OrderController($registry))->createOrder($request);
+        $response = (new OrderController($registry))->createOrder($this->xml("<order><name>Tiles</name><delivery_time_min>$date</delivery_time_min></order>"));
 
         $this->assertSame(400, $response->getStatusCode());
         $this->assertSame('Invalid date in field: delivery_time_min', $response->getContent());
+    }
+
+    #[TestWith(['2026-05-01'])]
+    #[TestWith(['2026-05-01 10:00'])]
+    #[TestWith(['01.05.2026'])]
+    #[TestWith(['tomorrow'])]
+    #[TestWith([''])]
+    public function testCreateOrderStillAcceptsEveryPossibleDate(string $date): void
+    {
+        $manager = $this->createMock(ObjectManager::class);
+        $manager->expects($this->once())->method('persist')->with($this->callback(
+            fn (Orders $order): bool => $order->getDeliveryTimeMin()?->format('Y-m-d') === ($date === '' ? null : (new \DateTime($date))->format('Y-m-d')),
+        ));
+        $registry = $this->createMock(ManagerRegistry::class);
+        $registry->method('getManager')->willReturn($manager);
+
+        $response = (new OrderController($registry))->createOrder($this->xml("<order><name>Tiles</name><delivery_time_min>$date</delivery_time_min></order>"));
+
+        $this->assertSame(201, $response->getStatusCode());
+    }
+
+    #[TestWith([1406, 400])]
+    #[TestWith([1264, 400])]
+    #[TestWith([1213, null])]
+    public function testOnlyAValueThatDoesNotFitIsAMistakeOfTheSender(int $code, ?int $status): void
+    {
+        $fromDriver = new class('from the server', '22001', $code) extends AbstractException {
+        };
+        $manager = $this->createMock(ObjectManager::class);
+        $manager->method('flush')->willThrowException(new DriverException($fromDriver, null));
+        $registry = $this->createMock(ManagerRegistry::class);
+        $registry->method('getManager')->willReturn($manager);
+
+        if ($status === null) {
+            $this->expectException(DriverException::class);
+        }
+        $response = (new OrderController($registry))->createOrder($this->xml('<order><name>Tiles</name></order>'));
+
+        $this->assertSame($status, $response->getStatusCode());
+        $this->assertStringNotContainsString('from the server', (string) $response->getContent());
+    }
+
+    private function xml(string $body): Request
+    {
+        return new Request([], [], [], [], [], ['CONTENT_TYPE' => 'application/xml'], $body);
     }
 
     public function testCreateOrderRejectsInvalidContentType(): void
