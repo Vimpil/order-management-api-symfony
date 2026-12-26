@@ -158,6 +158,18 @@ class OrderControllerTest extends TestCase
         $this->assertSame(123, $data['id']);
     }
 
+    public function testCreateOrderRejectsAnUnreadableDate(): void
+    {
+        $registry = $this->createMock(ManagerRegistry::class);
+        $registry->expects($this->never())->method('getManager');
+
+        $request = new Request([], [], [], [], [], ['CONTENT_TYPE' => 'application/xml'], '<order><name>Tiles</name><delivery_time_min>not a date</delivery_time_min></order>');
+        $response = (new OrderController($registry))->createOrder($request);
+
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame('Invalid date in field: delivery_time_min', $response->getContent());
+    }
+
     public function testCreateOrderRejectsInvalidContentType(): void
     {
         $registry = $this->createMock(ManagerRegistry::class);

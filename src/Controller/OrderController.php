@@ -87,6 +87,13 @@ class OrderController extends AbstractController
             return new Response('Missing required field: name', 400);
         }
 
+        // An unreadable date is a mistake of the sender, not of the server
+        foreach ($data->children() as $field => $value) {
+            if (preg_match('/_time_.*(min|max)$/', $field) && (string) $value !== '' && strtotime((string) $value) === false) {
+                return new Response("Invalid date in field: $field", 400);
+            }
+        }
+
         // Map XML to entity
         $order = new Orders();
         $order->setName((string)$data->name);
