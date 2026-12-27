@@ -28,8 +28,3 @@ search_orders:
   path: /search
   controller: App\Controller\OrderController::searchOrders
   methods: [GET]
-
-debug_check_privileges:
-  path: /debug/check-privileges
-  controller: App\Controller\DebugController::checkPrivileges
-  methods: [GET]

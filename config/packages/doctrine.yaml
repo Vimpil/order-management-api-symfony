@@ -32,7 +32,7 @@ when@mysql:
                 enum: string
                 json: json
         orm:
-            # MySQL не требует identity_generation_preferences
+            # MySQL needs no identity_generation_preferences
 
     framework:
         cache:

@@ -71,8 +71,8 @@ services:
     ports:
       - "${PHPMYADMIN_PORT:-8081}:80"
     environment:
-      PMA_HOST: db_test       # Имя сервиса базы данных (MySQL)
-      PMA_USER: user     # Опционально, можно оставить пустым и вводить при входе
+      PMA_HOST: db_test  # name of the MySQL service
+      PMA_USER: user     # optional, leave empty to type it at sign-in
       PMA_PASSWORD: password
     depends_on:
       - db_test

@@ -2,43 +2,20 @@
 
 namespace App\Tests\Controller;
 
-use App\Controller\DebugController;
 use App\Controller\OrderController;
 use App\Entity\Orders;
 use App\Repository\OrdersRepository;
 use App\Service\SearchService;
-use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Driver\AbstractException;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
 class OrderControllerTest extends TestCase
 {
-    public function testCheckPrivileges(): void
-    {
-        $connection = $this->createMock(Connection::class);
-        $connection->expects($this->once())
-            ->method('fetchAllAssociative')
-            ->with('SHOW GRANTS FOR CURRENT_USER()')
-            ->willReturn([['Grants for current_user()' => 'GRANT USAGE ON *.* TO `tester`@`%`']]);
-
-        $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects($this->once())
-            ->method('info')
-            ->with('Database privileges:', [['Grants for current_user()' => 'GRANT USAGE ON *.* TO `tester`@`%`']]);
-
-        $controller = new DebugController($connection, $logger);
-        $response = $controller->checkPrivileges();
-
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('{"message":"Privileges logged successfully."}', $response->getContent());
-    }
-
     public function testGetOneOrder(): void
     {
         $order = $this->createOrderEntity(42, '2024-06-15 14:30:22');

@@ -1,4 +1,6 @@
 {
+    "name": "vimpil/order-management-api-symfony",
+    "description": "Symfony 7.4 technical assignment: order statistics, XML order import, external price lookup with a fallback, Manticore search.",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",

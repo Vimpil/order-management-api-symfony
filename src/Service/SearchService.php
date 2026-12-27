@@ -4,6 +4,7 @@ namespace App\Service;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use Manticoresearch\Client as ManticoreClient;
+use Psr\Log\LoggerInterface;
 
 /**
  * Service for searching orders using Manticore Search
@@ -17,8 +18,9 @@ class SearchService
     /**
      * @param string $host Manticore search host
      * @param int $port Manticore search port
+     * @param LoggerInterface $logger Receives the details of failed searches
      */
-    public function __construct(string $host, int $port)
+    public function __construct(string $host, int $port, private readonly LoggerInterface $logger)
     {
         $this->manticoreHost = $host;
         $this->manticorePort = $port;
@@ -89,18 +91,14 @@ class SearchService
                 'warning' => isset($rawResponse['warning']) ? $rawResponse['warning'] : null,
             ];
 
-        } catch (GuzzleException $e) {
+        } catch (GuzzleException|\Exception $e) {
+            // The message names internal hosts and ports, so it is logged and not sent to the client.
+            $this->logger->error('Search failed', ['exception' => $e]);
+
             return [
                 'hits' => [],
                 'total' => 0,
-                'error' => 'Network error: ' . $e->getMessage(),
-                'warning' => null,
-            ];
-        } catch (\Exception $e) {
-            return [
-                'hits' => [],
-                'total' => 0,
-                'error' => 'An unexpected error occurred: ' . $e->getMessage(),
+                'error' => 'Search is temporarily unavailable.',
                 'warning' => null,
             ];
         }
