@@ -9,6 +9,6 @@ This project was written for a technical assignment. The [MIT license](LICENSE) 
 - `src/Entity/`
 - the table and column names, column comments and assignment requirements wherever else they are quoted, including the README
 
-The company that set the assignment, and the service named in the README, keep whatever rights they have in this material. No permission to reuse it is given here. This is why `composer.json` still says `proprietary` for the package as a whole.
+The company that set the assignment, and the outside service that the price lookup reads (`PRICE_BASE_URL` in `.env`), keep whatever rights they have in this material. No permission to reuse it is given here. This is why `composer.json` still says `proprietary` for the package as a whole.
 
 Third-party packages in `vendor/` keep their own licenses.
